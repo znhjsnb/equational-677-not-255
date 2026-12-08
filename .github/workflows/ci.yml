@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-axioms:
+    name: Build with Lean and check axioms
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check Lean source requirements
+        run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Build Challenge and Solution with warnings as errors
+        run: lake --wfail build
+      - name: Verify axioms of Solution declaration
+        run: |
+          out=$(printf 'import Solution\n#print axioms EquationalTheories_677_255.Equation677_not_implies_Equation255\n' | lake env lean --stdin)
+          echo "$out"
+          python3 - "$out" <<'PY'
+          import re, sys
+          text = sys.argv[1]
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          m = re.search(r"depends on axioms:\s*\[([^\]]*)\]", text)
+          if not m:
+              raise SystemExit(f"Could not parse axioms output: {text}")
+          axioms = {a.strip() for a in m.group(1).split(",") if a.strip()}
+          disallowed = axioms - allowed
+          if disallowed:
+              raise SystemExit(f"Disallowed axioms found: {sorted(disallowed)}")
+          print("Axioms OK:", sorted(axioms))
+          PY
+
+  comparator:
+    name: Check Solution against Challenge with lake comparator
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check Lean source requirements
+        run: python3 scripts/check-lean-sources.py
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Install bubblewrap for lake comparator sandbox
+        run: |
+          sudo apt-get update -qq >/dev/null
+          sudo apt-get install -y -qq bubblewrap >/dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Run lake comparator (nanoda + con-ron)
+        run: bash scripts/verify-comparator.sh

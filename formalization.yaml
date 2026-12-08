@@ -1,0 +1,163 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Equation 677 Does Not Imply Equation 255 in General Magmas"
+  description: >-
+    Self-contained, zero-dependency Lean 4 formalization proving that magma Equation 677
+    (x = y ◇ (x ◇ ((y ◇ x) ◇ y))) does not imply Equation 255 (x = ((x ◇ x) ◇ x) ◇ x)
+    in general (unrestricted) magmas, matching the theorem type and defining expressions of
+    google-deepmind/formal-conjectures (FormalConjectures/Other/EquationalTheories_677_255.lean).
+    The proof builds a classical well-founded recursive pairing counterexample witnessed on
+    Nat (using Classical.em and Classical.choose) that satisfies Equation 677 globally while
+    failing Equation 255 at 0. The open finite-magma conjecture (Equational Theories Project
+    Problem 8.1) is out of scope and is not claimed.
+  authors:
+    - "znhjsnb"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "znhjsnb"
+
+classification:
+  arxiv:
+    - "math.RA"
+    - "math.LO"
+  msc2020:
+    - "08B05"
+
+sources:
+  - title: "The Equational Theories Project: Advancing Collaborative Mathematical Research at Scale"
+    authors:
+      - "Matthew Bolan"
+      - "Joachim Breitner"
+      - "Jose Brox"
+      - "Mario Carneiro"
+      - "Martin Dvořák"
+      - "Andrés Goens"
+      - "Aaron Hill"
+      - "Harald Husum"
+      - "Zoltan Kocsis"
+      - "Bruno Le Floch"
+      - "Lorenzo Luccioli"
+      - "Douglas McNeil"
+      - "Alex Meiburg"
+      - "Pietro Monticone"
+      - "Giovanni Paolini"
+      - "Marco Petracci"
+      - "Bernhard Reinke"
+      - "David Renshaw"
+      - "Marcus Rossel"
+      - "Cody Roux"
+      - "Jérémy Scanvic"
+      - "Shreyas Srinivas"
+      - "Anand Rao Tadipatri"
+      - "Terence Tao"
+      - "Vlad Tsyrklevich"
+      - "Daniel Weber"
+      - "Fan Zheng"
+    id: "https://arxiv.org/abs/2512.07087"
+    type: "paper"
+    location: "https://arxiv.org/abs/2512.07087"
+    relationship: "independently-proves"
+    author_endorsement: "not-contacted"
+    note: >-
+      The Equational Theories Project resolved all infinite-magma implications among the
+      4,694 simplest magma equations, including the unrestricted non-implication
+      Equation 677 ⇏ Equation 255. This repository provides a self-contained pure Lean 4
+      core (zero-Mathlib) formal proof written independently of teorth/equational_theories
+      and matching the theorem type and defining expressions of
+      google-deepmind/formal-conjectures.
+  - title: "Formal Conjectures: FormalConjectures/Other/EquationalTheories_677_255.lean"
+    id: "https://github.com/google-deepmind/formal-conjectures/blob/599cfdfc8758de33186b134b3da34563305b7e9c/FormalConjectures/Other/EquationalTheories_677_255.lean"
+    type: "other"
+    location: "https://github.com/google-deepmind/formal-conjectures/blob/599cfdfc8758de33186b134b3da34563305b7e9c/FormalConjectures/Other/EquationalTheories_677_255.lean"
+    relationship: "background"
+    license: "Apache-2.0"
+    note: >-
+      Provides the Lean 4 declaration signatures (class Magma, infix ◇, Equation255,
+      Equation677, and Equation677_not_implies_Equation255) whose theorem type and defining
+      expressions are reproduced in Challenge.lean (differing only in docstrings, whitespace,
+      and upstream attributes).
+
+related_formalizations:
+  - id: "https://github.com/teorth/equational_theories"
+    relationship: "independent"
+    note: >-
+      The upstream Equational Theories Project repository formalizes the implication graph
+      of the 4,694 magma equations in Lean 4 (and includes finite-magma blueprint lemmas in
+      ManuallyProved/Equation677.lean for open Problem 8.1). This standalone repository does
+      not import teorth/equational_theories or Mathlib and independently constructs a
+      well-founded recursive pairing countermodel on Nat.
+
+status:
+  scope: >-
+    Formalizes and proves EquationalTheories_677_255.Equation677_not_implies_Equation255
+    as an unrestricted counterexample witnessed on Nat (infinite) in Solution.lean
+    (0 sorry in Solution.lean; Challenge.lean holds the 1 deliberate Comparator hole).
+    Does NOT address the open finite-magma conjecture Finite.Equation677_implies_Equation255
+    (Equational Theories Project Problem 8.1).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "GPT-6.2-Astra"
+      framework: "Codex CLI"
+      tool_setup: >-
+        AI-assisted Lean 4 proof drafting and porting to zero-dependency Lean 4 core (Init),
+        followed by an independent read-only audit and automated CI checks (lake --wfail build,
+        axiom check, and lake comparator with bundled nanoda and con-ron kernels).
+      cost:
+        wall_time: "under 1 hour"
+        spend_usd: "subscription-based"
+        hardware: "cloud Linux CI"
+      prompting_notes: >-
+        Classical well-founded recursive pairing magma on Nat (using Classical.em and
+        Classical.choose), matching the formal-conjectures theorem type and defining expressions
+        and restricting axioms to the standard Lean 4 three-axiom set.
+  spend_usd: "subscription-based"
+  notes: >-
+    The human maintainer directed target selection, anti-collision verification, review, and
+    publication decisions; isolated AI agents assisted with Lean proof authoring, porting, and
+    pre-submission auditing. Mechanical soundness rests solely on Lean's kernel and Comparator.
+
+fidelity:
+  divergences: >-
+    None known in mathematical content or declaration types for
+    EquationalTheories_677_255.Equation677_not_implies_Equation255. Challenge.lean and
+    Solution.lean match the theorem type and defining expressions of
+    google-deepmind/formal-conjectures commit 599cfdfc8758de33186b134b3da34563305b7e9c
+    (differing only in docstrings, whitespace, and upstream formal-conjectures attributes).
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "znhjsnb"
+  notes: >-
+    Human maintainer self-assessment of statement fidelity against
+    FormalConjectures/Other/EquationalTheories_677_255.lean, supplemented by an independent
+    read-only Codex audit of the proof and metadata; full Lean 4.36 and lake comparator
+    (nanoda + con-ron) verification is executed in CI on the submitted commit.
+
+alignment:
+  namespace: "EquationalTheories_677_255"
+  statements:
+    - source: "Equational Theories Project (arXiv:2512.07087): Equation 677 does not imply Equation 255 in general magmas"
+      lean: "EquationalTheories_677_255.Equation677_not_implies_Equation255"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        Proved without sorry in Solution.lean via a classical well-founded recursive pairing
+        counterexample witnessed on Nat (Challenge.lean states the specification with the
+        deliberate Comparator sorry). Unrestricted (infinite) magmas only; does not settle
+        Equational Theories Problem 8.1 (finite magmas).
+
+acknowledgements: >-
+  Inspired by the Equational Theories Project (Terence Tao, Matthew Bolan, and collaborators)
+  and the Formal Conjectures repository (google-deepmind/formal-conjectures).
